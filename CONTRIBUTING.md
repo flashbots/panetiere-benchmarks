@@ -8,12 +8,11 @@ their analysis.
 ## Pull requests
 
 - All changes to `main` go through pull requests, which are squash
-  merged. The only exception is the benchmark server, which commits the
-  results of each weekly run.
+  merged. Only the benchmark server writes to the `results` branch.
 - Make one change per pull request. In the description, say how you
   tested it: on which machine and with which commands.
-- Do not change or delete files in `results/`. If a run is wrong, open
-  an issue that says which run and why.
+- Do not change the `results` branch. If a run is wrong, open an issue
+  that says which run and why.
 
 ## Scripts
 
@@ -22,6 +21,8 @@ their analysis.
 - A script that changes the host, for example the CPU set or turbo,
   must undo the change when it exits, also when it fails.
 - Scripts that need root say so at the top.
+- Write Python scripts for Python 3.12 with the standard library only,
+  and check them with `ruff format --check` and `ruff check`.
 
 ## Secrets
 

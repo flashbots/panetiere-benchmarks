@@ -1,0 +1,19 @@
+[Unit]
+Description=Panetière weekly benchmark
+After=incus.service network-online.target
+Wants=network-online.target
+Requires=incus.service
+
+[Service]
+Type=oneshot
+ExecStart=/var/lib/panetiere-benchmark/panetiere-benchmarks/host/run.sh
+# Up to an hour of waiting for another run, plus the run itself.
+TimeoutStartSec=3h
+# Time to record and push the results of a run that was stopped.
+TimeoutStopSec=5min
+# Measure main as it was at the time the timer fired, also when the run starts
+# late.
+Environment=BENCHMARK_AS_OF=schedule
+# More repetitions than the default, for steadier medians from week to week.
+# README.md's backfill uses the same number.
+Environment=PAPER_REPETITIONS=31

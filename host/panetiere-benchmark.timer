@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Panetière benchmark every Sunday
+
+[Timer]
+# run.sh measures the last time this fired; keep its last_scheduled the same.
+OnCalendar=Sun *-*-* 03:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
