@@ -1,0 +1,32 @@
+paper_bench: median over the rounds of each run's median, range, change against 1111111
+iblt   100   4096  client    wall  1111111       4.12 ms (4.11-4.12)
+iblt   100   4096  client    wall  2222222  missing
+iblt   100   4096  client    cpu   1111111      28.80 ms (28.77-28.84)
+iblt   100   4096  client    cpu   2222222  missing
+iblt   100   4096  server    wall  1111111       6.92 ms (6.91-6.92)
+iblt   100   4096  server    wall  2222222  missing
+iblt   100   4096  server    cpu   1111111      48.41 ms (48.37-48.44)
+iblt   100   4096  server    cpu   2222222  missing
+iblt   100   4096  recipient wall  1111111      21.41 ms (21.41-21.42)
+iblt   100   4096  recipient wall  2222222  missing
+iblt   100   4096  recipient cpu   1111111     149.91 ms (149.87-149.94)
+iblt   100   4096  recipient cpu   2222222  missing
+ng     100   4096  client    wall  1111111       4.12 ms (4.11-4.12)
+ng     100   4096  client    wall  2222222       4.32 ms (4.32-4.33)   +5.0%
+ng     100   4096  client    cpu   1111111      28.80 ms (28.77-28.84)
+ng     100   4096  client    cpu   2222222      30.24 ms (30.20-30.27)   +5.0%
+ng     100   4096  server    wall  1111111       6.92 ms (6.91-6.92)
+ng     100   4096  server    wall  2222222       7.26 ms (7.25-7.26)   +5.0%
+ng     100   4096  server    cpu   1111111      48.41 ms (48.37-48.44)
+ng     100   4096  server    cpu   2222222      50.82 ms (50.78-50.85)   +5.0%
+ng     100   4096  recipient wall  1111111      21.41 ms (21.41-21.42)
+ng     100   4096  recipient wall  2222222      22.48 ms (22.48-22.49)   +5.0%
+ng     100   4096  recipient cpu   1111111     149.91 ms (149.87-149.94)
+ng     100   4096  recipient cpu   2222222     157.40 ms (157.36-157.43)   +5.0%
+wire sizes identical across commits: True
+
+setup: median over the rounds of each run's median of 11 calls, range
+  8 thread(s)  NG-16KiB   setup        mu=     5  1111111       2.21 ms (2.21-2.22)
+  8 thread(s)  NG-16KiB   setup        mu=     5  2222222       2.17 ms (2.17-2.18)   -1.8%
+  1 thread(s)  NG-16KiB   setup        mu=     5  1111111  missing
+  1 thread(s)  NG-16KiB   setup        mu=     5  2222222       8.93 ms (8.93-8.94)

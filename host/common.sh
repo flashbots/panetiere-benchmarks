@@ -66,6 +66,42 @@ restore_host() {
     fi
 }
 
+# Print the first $2 CPUs of the list $1, the ones a benchmark with $2
+# threads runs on; fail if the list has fewer.
+first_cpus() {
+    local first
+    first=$(tr , '\n' <<<"$1" | head --lines="$2" | paste --serial --delimiters=,)
+    if (( $(tr , '\n' <<<"$first" | wc --lines) < $2 )); then
+        echo "The container has fewer than $2 CPUs: $1" >&2
+        return 1
+    fi
+    echo "$first"
+}
+
+# Set the array paper_env to the PAPER_* variables of this shell, except
+# PAPER_CSV, as `--env NAME=value` arguments for `incus exec`. Commits from
+# before the variables were renamed read the old names, so those get the same
+# values, unless they are set themselves.
+set_paper_env() {
+    local -A old_names=([PAPER_REPETITIONS]=PAPER_REPS [PAPER_MESSAGE_BYTES]=PAPER_MSG_BYTES)
+    local variable old
+    paper_env=()
+    for variable in $(compgen -e PAPER_); do
+        [[ $variable != PAPER_CSV ]] || continue
+        paper_env+=(--env "$variable=${!variable}")
+        old=${old_names[$variable]:-}
+        if [[ -n $old && -z ${!old+set} ]]; then
+            paper_env+=(--env "$old=${!variable}")
+        fi
+    done
+}
+
+# Stop what the user `benchmark` runs in container $1. Stopping a script on
+# the host stops only its `incus exec`, not the commands in the container.
+stop_benchmark() {
+    incus exec "$1" -- pkill --uid benchmark || true
+}
+
 # Print the value of field $1 for the first CPU in /proc/cpuinfo.
 cpuinfo() {
     grep --max-count=1 "^$1" /proc/cpuinfo | cut --delimiter=: --fields=2- | sed 's/^ *//'

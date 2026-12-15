@@ -204,6 +204,64 @@ set them with `systemctl edit panetiere-benchmark.service`, as
 | `BENCHMARK_RUSTFLAGS` | empty, as in CI | for example `-C target-cpu=native` |
 | `PAPER_*` | `PAPER_REPETITIONS=31` in the unit, for steadier medians | passed to `paper_bench`, except `PAPER_CSV`; see Panetière's `TESTING.md` |
 
+### A/B runs
+
+`ab/` compares two or more Panetière commits back to back on the benchmark
+server, for example before and after a pull request. Start a run from your
+own computer, in a checkout of this repository at the server's commit:
+
+```sh
+export AB_HOST=user@server AB_RESULTS=~/panetiere-ab
+ab/remote.sh -C ~/panetiere origin/main my-branch
+```
+
+`remote.sh` checks that `ab/` and `host/` are the same here and on the server,
+sends commits that aren't on GitHub in a git bundle, and starts `ab/host.sh`
+on the server; if the run doesn't start within a few seconds, it stops with
+an error. It shows the run's progress and, when the run ends, moves the
+results to `$AB_RESULTS/<UTC time>/`. Ctrl-C stops only the waiting;
+`ab/remote.sh --fetch <UTC time>` fetches the results later. The user on the
+server needs `sudo` without a password, and both computers need `rsync`.
+
+`remote.sh` connects to the server several times at the start and then every
+30 seconds. If each connection asks for a passphrase, a shared connection in
+`~/.ssh/config` avoids that:
+
+```
+Host benchmark-server
+    ControlMaster auto
+    ControlPath ~/.ssh/control-%r@%h:%p
+    ControlPersist 10m
+```
+
+`host.sh` takes the same lock as the weekly run and fails at once if another
+run holds it. It prepares the host like the weekly run and runs `ab/bench.sh`
+in the container. That builds each commit and runs the builds in rotating
+order, so that drift over time affects every commit alike, and also times the
+setup of the parameters. The results are:
+
+| File | Contents |
+| --- | --- |
+| `summary.txt` | For each setting and role, the median over the rounds, its range, and the change against the first commit |
+| `<commit>-<round>.csv`, `.log` | The paper benchmark's results and output of each round |
+| `setup.csv` | The setup timings |
+| `env.txt`, `host.txt` | The machine's state, the toolchains and the commits |
+
+A/B results are not committed. Settings go as arguments, for example
+`ab/remote.sh BENCHMARK_ROUNDS=3 PAPER_CLIENTS=100 origin/main my-branch`. The
+weekly run's settings apply, except these:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `BENCHMARK_ROUNDS` | `5` | rounds |
+| `BENCHMARK_SETUP` | `yes` | `no` skips the setup timing |
+| `BENCHMARK_LOCK_WAIT` | `0` | seconds to wait for another run |
+| `PAPER_*` | `ng,iblt` encodings, `100,300` clients, `16` servers, `4096,16384` bytes, `11` repetitions | passed to `paper_bench` |
+
+`ab/bench.sh` also runs on its own, for example on a laptop:
+`BENCHMARK_CPUS=0-7 ab/bench.sh ~/panetiere origin/main my-branch`, and then
+`python3 ab/summary.py ab-out/<UTC time>`.
+
 ## Maintainers
 
 - [Nils Fleischhacker](https://github.com/nilsfleischhacker)

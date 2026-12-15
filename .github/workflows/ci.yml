@@ -22,8 +22,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: bash -n host/*.sh
-      - run: shellcheck --external-sources host/*.sh
+      - run: bash -n host/*.sh ab/*.sh
+      - run: shellcheck --external-sources host/*.sh ab/*.sh
 
   systemd:
     runs-on: ubuntu-latest
@@ -54,3 +54,15 @@ jobs:
       - run: |
           python3 -I host/criterion-summary.py tests/criterion-summary/input \
             | diff tests/criterion-summary/expected.csv -
+      # The same results, once with the CSV columns' names from before
+      # Panetière renamed them and once with the current ones.
+      - run: |
+          for names in old new; do
+            python3 -I ab/summary.py "tests/ab-summary/$names" \
+              | diff tests/ab-summary/expected.txt -
+          done
+      # Results with a setting missing for one commit, and setup timings
+      # missing for the first.
+      - run: |
+          python3 -I ab/summary.py tests/ab-summary/missing \
+            | diff tests/ab-summary/expected-missing.txt -
