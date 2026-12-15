@@ -1,0 +1,20 @@
+# Secrets: SSH keys, certificates and environment files
+id_rsa*
+id_ecdsa*
+id_ed25519*
+*deploy_key*
+*.pem
+*.key
+.env
+.env.*
+
+# Git bundles for A/B runs
+*.bundle
+
+# Raw Criterion output; only a summary is committed
+criterion/
+criterion.tar.gz
+
+# Python
+__pycache__/
+.venv/
