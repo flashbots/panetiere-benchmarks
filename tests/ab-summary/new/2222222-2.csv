@@ -1,0 +1,4 @@
+# panetiere paper_bench | test data
+encoding,rho,capacity,gamma,message_bytes,threshold,mu,t,q,sigma,post_bytes,opening_bytes,commitment_bytes,server_entry_bytes,client_upload_bytes,server_download_bytes,recipient_download_bytes,client_wall_median_ms,client_wall_min_ms,client_wall_max_ms,client_cpu_median_ms,server_wall_median_ms,server_wall_min_ms,server_wall_max_ms,server_cpu_median_ms,recipient_wall_median_ms,recipient_wall_min_ms,recipient_wall_max_ms,recipient_cpu_median_ms
+ng,100,100,16,4096,9,48,17183014913,70230058844161,6.8,570368,52304,5120,88832,988800,5742400,57747456,4.325,4.225,4.525,30.275,7.265,7.165,7.465,50.855,22.49,22.39,22.69,157.43
+iblt,100,100,16,4096,9,48,17183014913,70230058844161,6.8,600000,52304,5120,90000,1000000,6000000,60000000,4.325,4.225,4.525,30.275,7.265,7.165,7.465,50.855,22.49,22.39,22.69,157.43

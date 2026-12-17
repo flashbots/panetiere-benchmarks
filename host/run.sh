@@ -36,11 +36,7 @@ turbo=${BENCHMARK_TURBO:-off}
 rustflags=${BENCHMARK_RUSTFLAGS:-}
 
 container_cpus=$(incus config get "$name" limits.cpu)
-benchmark_cpus=$(tr , '\n' <<<"$container_cpus" | head --lines="$threads" | paste --serial --delimiters=,)
-if (( $(tr , '\n' <<<"$benchmark_cpus" | wc --lines) < threads )); then
-    echo "Container $name has fewer than $threads CPUs: $container_cpus" >&2
-    exit 1
-fi
+benchmark_cpus=$(first_cpus "$container_cpus" "$threads")
 
 # Print the last time, up to now, that panetiere-benchmark.timer fired:
 # Sundays at 03:00 UTC. Keep the two the same.
@@ -84,25 +80,13 @@ mkdir "$out"
     echo "backfill: $backfill"
 } >"$out/host.txt"
 
-# PAPER_* variables set on the host pass through, for a shorter run. Commits
-# from before the variables were renamed read the old names, so those get the
-# same values.
-declare -A old_names=([PAPER_REPETITIONS]=PAPER_REPS [PAPER_MESSAGE_BYTES]=PAPER_MSG_BYTES)
-paper_env=()
-for variable in $(compgen -e PAPER_); do
-    [[ $variable != PAPER_CSV ]] || continue
-    paper_env+=(--env "$variable=${!variable}")
-    old=${old_names[$variable]:-}
-    if [[ -n $old && -z ${!old+set} ]]; then
-        paper_env+=(--env "$old=${!variable}")
-    fi
-done
+# PAPER_* variables set on the host pass through, for a shorter run.
+set_paper_env
 
-# Stopping this script stops only `incus exec` on the host, so stop the
-# benchmark in the container too, before the host is put back.
+# Stop the benchmark in the container, then put the host back.
 # shellcheck disable=SC2317,SC2329 # Called by measure's EXIT trap.
 end_measure() {
-    incus exec "$name" -- pkill --uid benchmark || true
+    stop_benchmark "$name"
     rm --recursive --force "$criterion"
     restore_host
 }

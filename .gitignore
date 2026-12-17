@@ -8,8 +8,9 @@ id_ed25519*
 .env
 .env.*
 
-# Git bundles for A/B runs
+# A/B runs: Git bundles, and the results of bench.sh run on its own
 *.bundle
+ab-out/
 
 # Raw Criterion output; only a summary is committed
 criterion/
