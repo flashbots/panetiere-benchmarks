@@ -5,7 +5,7 @@
 # Run it as root, from the checkout that README.md sets up; remote.sh starts
 # it from another computer.
 #
-# Usage: host.sh <results folder> <commit> <commit>...
+# Usage: host.sh <results folder> <commit>...
 #
 # The results folder must exist; a git bundle `ab.bundle` in it brings commits
 # that aren't on origin. Each commit is anything git resolves in the
@@ -29,7 +29,7 @@ here=$(dirname "$(readlink --canonicalize "$0")")
 source "$here/../host/cpus.sh"
 source "$here/../host/common.sh"
 
-if (( $# < 3 )); then
+if (( $# < 2 )); then
     sed --quiet '2,/^set -euo/p' "$0" | sed '1d; $d; s/^# \{0,1\}//' >&2
     exit 2
 fi

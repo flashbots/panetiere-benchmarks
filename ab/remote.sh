@@ -3,7 +3,7 @@
 # Starts an A/B run on the benchmark host from another computer, shows its
 # progress, and copies its results here.
 #
-# Usage: remote.sh [-C <Panetière checkout>] [-o <results>] [NAME=value...] <commit> <commit>...
+# Usage: remote.sh [-C <Panetière checkout>] [-o <results>] [NAME=value...] <commit>...
 #        remote.sh [-o <results>] --fetch <run>
 #
 # It resolves the commits in the Panetière checkout (default: the current
@@ -32,7 +32,7 @@ set -euo pipefail
 
 here=$(dirname "$(readlink --canonicalize "$0")")
 usage() {
-    sed --quiet '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2
+    sed --quiet '2,/^set -euo/p' "$0" | sed '1d; $d; s/^# \{0,1\}//' >&2
 }
 
 panetiere=.
@@ -101,7 +101,7 @@ for argument in ${arguments[@]+"${arguments[@]}"}; do
         commits+=("$argument")
     fi
 done
-if (( ${#commits[@]} < 2 )); then
+if (( ${#commits[@]} < 1 )); then
     usage
     exit 2
 fi

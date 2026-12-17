@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Benchmarks Panetière commits against each other on a set of CPUs.
+# Benchmarks Panetière commits against each other, or one alone, on a set of
+# CPUs.
 #
-# Usage: bench.sh <Panetière checkout> <commit> <commit>...
+# Usage: bench.sh <Panetière checkout> <commit>...
 #
 # Builds paper_bench and, with BENCHMARK_SETUP=yes, a program that times the
 # setup of the parameters, at each commit in a temporary worktree. Then it runs
@@ -31,7 +32,7 @@
 #                       than the paper's by default, see below
 set -euo pipefail
 
-if (( $# < 3 )); then
+if (( $# < 2 )); then
     sed --quiet '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2
     exit 2
 fi

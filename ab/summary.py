@@ -84,6 +84,8 @@ def main():
                 setting = (
                     row["encoding"],
                     int(row["rho"]),
+                    int(row["capacity"]),
+                    int(row["gamma"]),
                     int(row["message_bytes"]),
                 )
                 for role in ROLES:
@@ -102,8 +104,11 @@ def main():
     for setting, role, kind in sorted(
         cells, key=lambda cell: (cell[0], ROLES.index(cell[1]), cell[2] == "cpu")
     ):
-        encoding, clients, message_bytes = setting
-        label = f"{encoding:5} {clients:4} {message_bytes:6}  {role:9} {kind:4}"
+        encoding, rho, capacity, gamma, message_bytes = setting
+        clients = str(rho) if capacity == rho else f"{rho}x{capacity}"
+        label = (
+            f"{encoding:5} {clients:>7} {gamma:3} {message_bytes:6}  {role:9} {kind:4}"
+        )
         for text in lines(label, cells[(setting, role, kind)], commits):
             print(text)
     identical = all(len(sizes) == 1 for sizes in wire.values())
